@@ -1,0 +1,92 @@
+﻿@model Game.Models.QuizViewModel
+
+@{
+    ViewData["Title"] = "Quiz Trivia";
+    
+    // Récupération des données de ViewData
+    var userName = ViewData["UserName"] as string;
+    var totalQuestions = ViewData["TotalQuestions"] as int?;
+    var currentQuestionNumber = ViewData["CurrentQuestionNumber"] as int?;
+
+    // Classes Bootstrap pour l'esthétique
+    var cardClasses = "card shadow-lg mx-auto mt-5 border-top border-5 border-primary";
+    var buttonBaseClass = "btn btn-outline-primary w-100 text-start py-3 mb-3 fw-medium transition duration-200 ease-in-out";
+    var submitButtonClass = "btn btn-primary btn-lg w-100 fw-bold shadow-sm mt-4";
+}
+
+<div class="container py-5">
+    <div class="@cardClasses" style="max-width: 550px;">
+        <div class="card-body p-4 p-md-5">
+            <h1 class="card-title text-center text-primary mb-4 fw-bolder">Quiz en Cours</h1>
+            
+            @if (currentQuestionNumber.HasValue && totalQuestions.HasValue)
+            {
+                <div class="mb-4">
+                    @{
+                        var progress = (double)currentQuestionNumber.Value / totalQuestions.Value * 100;
+                    }
+                    <div class="progress" style="height: 10px;">
+                        <div class="progress-bar bg-primary" role="progressbar" style="width: @progress%" aria-valuenow="@currentQuestionNumber" aria-valuemin="0" aria-valuemax="@totalQuestions"></div>
+                    </div>
+                    <p class="text-center text-muted mt-1"><small>Question **@currentQuestionNumber** sur **@totalQuestions**</small></p>
+                </div>
+            }
+            
+            @if (!string.IsNullOrEmpty(userName))
+            {
+                <p class="text-center mb-4 text-secondary">
+                    Bonne chance, **@userName** !
+                </p>
+            }
+
+            @if (ViewData.ModelState.Any(x => x.Value.Errors.Count > 0 && x.Key == string.Empty))
+            {
+                <div class="alert alert-danger border-start border-4 border-danger fw-semibold mb-4" role="alert">
+                    <h6 class="alert-heading fw-bold">Attention :</h6>
+                    <ul class="list-unstyled mb-0">
+                        @foreach (var error in ViewData.ModelState.Where(x => x.Key == string.Empty).SelectMany(x => x.Value.Errors))
+                        {
+                            <li>@error.ErrorMessage</li>
+                        }
+                    </ul>
+                </div>
+            }
+
+            <form asp-action="TriviaTest" method="post" class="mt-4">
+                <input type="hidden" asp-for="QuestionId" />
+                
+                <div class="mb-5">
+                    <p class="h4 fw-bold text-dark leading-snug">
+                        @Model.QuestionText
+                    </p>
+                </div>
+
+                <div class="d-grid gap-3">
+                    @if (Model.Answers != null)
+                    {
+                        var answerIdCounter = 0;
+                        @foreach (var answer in Model.Answers)
+                        {
+                            var uniqueId = $"answer-{answerIdCounter++}";
+                            
+                            <input type="radio" 
+                                   class="btn-check" 
+                                   name="SelectedAnswer" 
+                                   id="@uniqueId" 
+                                   value="@answer" 
+                                   autocomplete="off" required>
+                            
+                            <label class="@buttonBaseClass" for="@uniqueId">
+                                <span class="text-lg">@answer</span>
+                            </label>
+                        }
+                    }
+                </div>
+
+                <button type="submit" class="@submitButtonClass">
+                    Valider la réponse et passer à la suivante
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
